@@ -124,9 +124,9 @@ module edge_setup #(
     assign sy0_c = (17'(bb_min_y_c) <<< 4) + 17'sd8;
 
     logic signed [34:0] e0_init_c, e1_init_c, e2_init_c;
-    assign e0_init_c = (35'(sy0_c - y1) * 35'(dx0)) - (35'(sx0_c - x1) * 35'(dy0));
-    assign e1_init_c = (35'(sy0_c - y2) * 35'(dx1)) - (35'(sx0_c - x2) * 35'(dy1));
-    assign e2_init_c = (35'(sy0_c - y0) * 35'(dx2)) - (35'(sx0_c - x0) * 35'(dy2));
+    assign e0_init_c = ((35'(sy0_c) - 35'(y1)) * 35'(dx0)) - ((35'(sx0_c) - 35'(x1)) * 35'(dy0));
+    assign e1_init_c = ((35'(sy0_c) - 35'(y2)) * 35'(dx1)) - ((35'(sx0_c) - 35'(x2)) * 35'(dy1));
+    assign e2_init_c = ((35'(sy0_c) - 35'(y0)) * 35'(dx2)) - ((35'(sx0_c) - 35'(x0)) * 35'(dy2));
 
     assign in_ready = !out_valid || out_ready;
     assign busy     = out_valid;

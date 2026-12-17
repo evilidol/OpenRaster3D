@@ -79,44 +79,44 @@ module zbuffer_unit #(
     logic [31:0]        r_addr;
 
     // Parallel restoring dividers: Z (16b), R (5b), G (6b), B (5b)
-    logic [51:0] div_rem_z;
+    logic [50:0] div_rem_z;
     logic [15:0] div_quot_z;
-    logic [40:0] div_rem_r;
+    logic [39:0] div_rem_r;
     logic [4:0]  div_quot_r;
-    logic [41:0] div_rem_g;
+    logic [40:0] div_rem_g;
     logic [5:0]  div_quot_g;
-    logic [40:0] div_rem_b;
+    logic [39:0] div_rem_b;
     logic [4:0]  div_quot_b;
     logic [3:0]  div_cnt;
 
     // Combinational divider steps
     logic [51:0] rem_z_sh;
-    logic [35:0] sub_z_res;
+    logic [34:0] sub_z_res;
     logic        sub_z_ge;
-    assign rem_z_sh  = {div_rem_z[50:0], 1'b0};
+    assign rem_z_sh  = {div_rem_z, 1'b0};
     assign sub_z_ge  = (rem_z_sh[51:16] >= {1'b0, r_denom});
-    assign sub_z_res = rem_z_sh[51:16] - {1'b0, r_denom};
+    assign sub_z_res = 35'(rem_z_sh[51:16] - {1'b0, r_denom});
 
     logic [40:0] rem_r_sh;
-    logic [35:0] sub_r_res;
+    logic [34:0] sub_r_res;
     logic        sub_r_ge;
-    assign rem_r_sh  = {div_rem_r[39:0], 1'b0};
+    assign rem_r_sh  = {div_rem_r, 1'b0};
     assign sub_r_ge  = (rem_r_sh[40:5] >= {1'b0, r_denom});
-    assign sub_r_res = rem_r_sh[40:5] - {1'b0, r_denom};
+    assign sub_r_res = 35'(rem_r_sh[40:5] - {1'b0, r_denom});
 
     logic [41:0] rem_g_sh;
-    logic [35:0] sub_g_res;
+    logic [34:0] sub_g_res;
     logic        sub_g_ge;
-    assign rem_g_sh  = {div_rem_g[40:0], 1'b0};
+    assign rem_g_sh  = {div_rem_g, 1'b0};
     assign sub_g_ge  = (rem_g_sh[41:6] >= {1'b0, r_denom});
-    assign sub_g_res = rem_g_sh[41:6] - {1'b0, r_denom};
+    assign sub_g_res = 35'(rem_g_sh[41:6] - {1'b0, r_denom});
 
     logic [40:0] rem_b_sh;
-    logic [35:0] sub_b_res;
+    logic [34:0] sub_b_res;
     logic        sub_b_ge;
-    assign rem_b_sh  = {div_rem_b[39:0], 1'b0};
+    assign rem_b_sh  = {div_rem_b, 1'b0};
     assign sub_b_ge  = (rem_b_sh[40:5] >= {1'b0, r_denom});
-    assign sub_b_res = rem_b_sh[40:5] - {1'b0, r_denom};
+    assign sub_b_res = 35'(rem_b_sh[40:5] - {1'b0, r_denom});
 
     wire uncovered_pass = (state == ST_IDLE) && frag_valid && !frag_covered;
     wire covered_start  = (state == ST_IDLE) && frag_valid && frag_covered;
@@ -139,22 +139,22 @@ module zbuffer_unit #(
     assign fb_wdata   = shaded_rgb565;
 
     // Numerators for ST_MUL
-    logic [51:0] num_z_c;
-    logic [40:0] num_r_c, num_b_c;
-    logic [41:0] num_g_c;
+    logic [50:0] num_z_c;
+    logic [39:0] num_r_c, num_b_c;
+    logic [40:0] num_g_c;
 
-    assign num_z_c = (52'(unsigned'(r_e0)) * 52'(r_z0)) +
-                     (52'(unsigned'(r_e1)) * 52'(r_z1)) +
-                     (52'(unsigned'(r_e2)) * 52'(r_z2));
-    assign num_r_c = (41'(unsigned'(r_e0)) * 41'(r_c0[15:11])) +
-                     (41'(unsigned'(r_e1)) * 41'(r_c1[15:11])) +
-                     (41'(unsigned'(r_e2)) * 41'(r_c2[15:11]));
-    assign num_g_c = (42'(unsigned'(r_e0)) * 42'(r_c0[10:5])) +
-                     (42'(unsigned'(r_e1)) * 42'(r_c1[10:5])) +
-                     (42'(unsigned'(r_e2)) * 42'(r_c2[10:5]));
-    assign num_b_c = (41'(unsigned'(r_e0)) * 41'(r_c0[4:0])) +
-                     (41'(unsigned'(r_e1)) * 41'(r_c1[4:0])) +
-                     (41'(unsigned'(r_e2)) * 41'(r_c2[4:0]));
+    assign num_z_c = (51'(unsigned'(r_e0)) * 51'(r_z0)) +
+                     (51'(unsigned'(r_e1)) * 51'(r_z1)) +
+                     (51'(unsigned'(r_e2)) * 51'(r_z2));
+    assign num_r_c = (40'(unsigned'(r_e0)) * 40'(r_c0[15:11])) +
+                     (40'(unsigned'(r_e1)) * 40'(r_c1[15:11])) +
+                     (40'(unsigned'(r_e2)) * 40'(r_c2[15:11]));
+    assign num_g_c = (41'(unsigned'(r_e0)) * 41'(r_c0[10:5])) +
+                     (41'(unsigned'(r_e1)) * 41'(r_c1[10:5])) +
+                     (41'(unsigned'(r_e2)) * 41'(r_c2[10:5]));
+    assign num_b_c = (40'(unsigned'(r_e0)) * 40'(r_c0[4:0])) +
+                     (40'(unsigned'(r_e1)) * 40'(r_c1[4:0])) +
+                     (40'(unsigned'(r_e2)) * 40'(r_c2[4:0]));
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -234,7 +234,7 @@ module zbuffer_unit #(
                         div_rem_z  <= {sub_z_res, rem_z_sh[15:0]};
                         div_quot_z <= {div_quot_z[14:0], 1'b1};
                     end else begin
-                        div_rem_z  <= rem_z_sh;
+                        div_rem_z  <= rem_z_sh[50:0];
                         div_quot_z <= {div_quot_z[14:0], 1'b0};
                     end
 
@@ -244,14 +244,14 @@ module zbuffer_unit #(
                             div_rem_r  <= {sub_r_res, rem_r_sh[4:0]};
                             div_quot_r <= {div_quot_r[3:0], 1'b1};
                         end else begin
-                            div_rem_r  <= rem_r_sh;
+                            div_rem_r  <= rem_r_sh[39:0];
                             div_quot_r <= {div_quot_r[3:0], 1'b0};
                         end
                         if (sub_b_ge) begin
                             div_rem_b  <= {sub_b_res, rem_b_sh[4:0]};
                             div_quot_b <= {div_quot_b[3:0], 1'b1};
                         end else begin
-                            div_rem_b  <= rem_b_sh;
+                            div_rem_b  <= rem_b_sh[39:0];
                             div_quot_b <= {div_quot_b[3:0], 1'b0};
                         end
                     end
@@ -262,7 +262,7 @@ module zbuffer_unit #(
                             div_rem_g  <= {sub_g_res, rem_g_sh[5:0]};
                             div_quot_g <= {div_quot_g[4:0], 1'b1};
                         end else begin
-                            div_rem_g  <= rem_g_sh;
+                            div_rem_g  <= rem_g_sh[40:0];
                             div_quot_g <= {div_quot_g[4:0], 1'b0};
                         end
                     end
