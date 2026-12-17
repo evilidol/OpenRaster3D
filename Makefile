@@ -99,7 +99,7 @@ verilator_build: $(RTL_SRCS) sim/verilator/tb_diff.cpp sw/golden_sw_rast/rasteri
 		--top-module gpu_top \
 		-Mdir $(BUILD_DIR)/obj_dir \
 		-CFLAGS "-std=c++17 -O2 -I$(CURDIR)/sw/golden_sw_rast" \
-		$(RTL_SRCS) sim/verilator/tb_diff.cpp
+		$(RTL_SRCS) $(CURDIR)/sim/verilator/tb_diff.cpp
 
 test_rtl: verilator_build cube_demo
 	./$(BUILD_DIR)/obj_dir/Vgpu_top --demo split

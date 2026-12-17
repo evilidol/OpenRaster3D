@@ -65,7 +65,7 @@ static RtlResult run_rtl(const std::vector<uint32_t>& cmd,
     dut->zb_rdata = kDepthEmpty;
     dut->fb_rdata = 0;
 
-    auto tick = [&]() {
+    auto tick = [&]() -> bool {
         dut->clk = 0;
         dut->eval();
         // Combinational memory read before posedge
@@ -79,7 +79,8 @@ static RtlResult run_rtl(const std::vector<uint32_t>& cmd,
         }
         dut->eval();
 
-        // Capture writes & clear/swap on posedge
+        // Capture handshakes & writes right before posedge
+        bool cmd_accepted = dut->cmd_valid && dut->cmd_ready;
         bool do_clear_fb = dut->clear_fb_valid && dut->clear_fb_ready;
         bool do_clear_zb = dut->clear_zb_valid && dut->clear_zb_ready;
         uint16_t clear_fb_c = dut->clear_fb_color;
@@ -121,6 +122,7 @@ static RtlResult run_rtl(const std::vector<uint32_t>& cmd,
             tr.rgb565_written = dut->trace_rgb565;
             res.traces.push_back({dut->trace_cycle, tr});
         }
+        return cmd_accepted;
     };
 
     // Reset 4 cycles
@@ -149,8 +151,7 @@ static RtlResult run_rtl(const std::vector<uint32_t>& cmd,
             dut->cmd_data  = 0;
         }
 
-        bool accepted = (pc < cmd.size()) && dut->cmd_valid && dut->cmd_ready;
-        tick();
+        bool accepted = tick() && (pc < cmd.size());
         ++cyc;
         if (accepted) ++pc;
 
