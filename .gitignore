@@ -1,0 +1,31 @@
+# Local private scripts & internal notes (never pushed to GitHub)
+local/
+
+# Build & Simulation
+build/
+obj_dir/
+xsim.dir/
+*.vcd
+*.fst
+*.ghw
+*.o
+*.log
+*.jou
+*.str
+*.pb
+
+# Generated images/videos
+*.ppm
+*.png
+*.mp4
+*.gif
+!docs/assets/*
+
+# Vivado generated files
+boards/zc706/work/
+*.xpr
+*.bit
+*.bin
+*.xsa
+*.dcp
+.Xil/

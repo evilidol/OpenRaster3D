@@ -1,0 +1,29 @@
+name: OpenRaster3D CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  golden-and-rtl-diff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install C++ and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make verilator
+
+      - name: Run Golden C++ Hand-Calculated Unit Tests
+        run: make test_golden
+
+      - name: Generate 3D Cube Command Stream
+        run: make cube_demo
+
+      - name: Build & Run Verilator RTL vs Golden Differential Suite
+        run: make test_rtl
+
+      - name: Verify Fault Injection Catches Shared-Edge Bug
+        run: make test_rtl_fault
